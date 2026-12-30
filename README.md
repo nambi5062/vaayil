@@ -175,6 +175,8 @@ All endpoints return JSON. Errors follow a uniform envelope:
 
 ### `POST /auth/register`
 
+Public signups always receive `AUTH_DEFAULT_ROLE`. Omit `role` or send that exact role; a different role returns `403` even if it is listed in `AUTH_ALLOWED_ROLES`. Configure a non-privileged default. Privileged roles must be assigned separately by an operator.
+
 ```json
 // Request — at least one of username/email is required
 { "username": "alice", "email": "alice@x.com", "password": "min8chars" }
@@ -253,7 +255,7 @@ All variables are validated by zod at startup. A misconfiguration **fails fast**
 | `ACCESS_TOKEN_TTL_MIN`    | no       | `15`          | Access JWT lifetime in minutes                                        |
 | `REFRESH_TOKEN_TTL_DAYS`  | no       | `7`           | Refresh token lifetime in days                                        |
 | `SESSION_TTL_DAYS`        | no       | `30`          | Absolute session cap                                                  |
-| `AUTH_DEFAULT_ROLE`       | **yes**  | —             | Must be a member of `AUTH_ALLOWED_ROLES`                              |
+| `AUTH_DEFAULT_ROLE`       | **yes**  | —             | Non-privileged signup role in `AUTH_ALLOWED_ROLES`; cannot be `admin` or `super_admin` |
 | `AUTH_ALLOWED_ROLES`      | **yes**  | —             | Comma-separated, e.g. `user,admin,moderator`                          |
 | `BCRYPT_COST`             | no       | `12`          | bcrypt salt rounds (4–15)                                             |
 

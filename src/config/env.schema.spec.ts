@@ -22,6 +22,19 @@ describe('env.schema validateEnv', () => {
     ).toThrow(/AUTH_DEFAULT_ROLE.*must be a member/);
   });
 
+  it.each(['admin', 'super_admin', 'ADMIN'])(
+    'rejects %s as the public registration default even when it is allowed',
+    (role) => {
+      expect(() =>
+        validateEnv({
+          ...base,
+          AUTH_ALLOWED_ROLES: `user,${role}`,
+          AUTH_DEFAULT_ROLE: role,
+        }),
+      ).toThrow(/AUTH_DEFAULT_ROLE.*non-privileged/);
+    },
+  );
+
   it('rejects an unknown DATABASE_PROVIDER', () => {
     expect(() =>
       validateEnv({ ...base, DATABASE_PROVIDER: 'sqlite' }),

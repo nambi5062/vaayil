@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
@@ -31,4 +32,9 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(128)
   password!: string;
+
+  @ValidateIf((_dto, role: unknown) => role !== undefined)
+  @IsString()
+  @IsNotEmpty()
+  role?: string;
 }
