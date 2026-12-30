@@ -46,6 +46,7 @@ export class AuthService {
       username: dto.username ?? null,
       email: dto.email ?? null,
       password: dto.password,
+      role: dto.role,
     });
     const roles = await this.users.listRoleNames(user.id);
     const tokens = await this.tokens.issueTokenPair(user.id, roles, ctx);

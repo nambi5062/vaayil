@@ -19,7 +19,13 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
     SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
 
-    AUTH_DEFAULT_ROLE: z.string().min(1),
+    AUTH_DEFAULT_ROLE: z
+      .string()
+      .min(1)
+      .refine(
+        (role) => !['admin', 'super_admin'].includes(role.trim().toLowerCase()),
+        'must be a non-privileged role for public registration',
+      ),
     AUTH_ALLOWED_ROLES: csvList,
 
     BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),

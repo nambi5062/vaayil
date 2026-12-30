@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
@@ -17,6 +18,7 @@ export interface RegisterUserInput {
   username?: string | null;
   email?: string | null;
   password: string;
+  role?: string;
 }
 
 @Injectable()
@@ -43,6 +45,15 @@ export class UserService {
   }
 
   async register(input: RegisterUserInput): Promise<UserRow> {
+    const defaultRole = this.config.get('AUTH_DEFAULT_ROLE', {
+      infer: true,
+    });
+    if (input.role !== undefined && input.role !== defaultRole) {
+      throw new ForbiddenException(
+        'Public registration only allows the default role',
+      );
+    }
+
     const username = input.username ? input.username.trim().toLowerCase() : null;
     const email = input.email ? input.email.trim().toLowerCase() : null;
     if (!username && !email) {
@@ -61,7 +72,6 @@ export class UserService {
     }
 
     const cost = this.config.get('BCRYPT_COST', { infer: true });
-    const defaultRole = this.config.get('AUTH_DEFAULT_ROLE', { infer: true });
     const passwordHash = await hashPassword(input.password, cost);
 
     return this.users.createWithDefaultRole({
